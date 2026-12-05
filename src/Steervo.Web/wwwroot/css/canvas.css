@@ -2788,6 +2788,24 @@ body:has(dialog[open]) {
 .form-section h3 {
   font-size: 19px;
 }
+/* One rhythm in every section: heading, then its help 8px below, then the first field 16px below
+   either. The 18px label margin only separates stacked fields, not a field from what starts the
+   section. */
+.form-section > h3 + .micro {
+  margin: -8px 0 16px;
+}
+.form-section > .button + .micro,
+.form-section > .offer-totals + .micro {
+  margin-top: 12px;
+}
+.form-section > label:first-child,
+.form-section > h3 + label,
+.form-section > .micro + label,
+.form-section > .field-pair:first-child > div > label:first-child,
+.form-section > h3 + .field-pair > div > label:first-child,
+.form-section > .micro + .field-pair > div > label:first-child {
+  margin-top: 0;
+}
 .page-editor-actions {
   position: sticky;
   bottom: 0;
