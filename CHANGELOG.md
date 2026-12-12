@@ -3,6 +3,7 @@
 ## Unveröffentlicht
 
 - Sicherheitsupdate auf ASP.NET Core 11.0.1: Identity und EF Core 11.0.1, Containerimage mit Laufzeit 11.0.1. Behebt die Denial-of-Service-Schwachstelle CVE-2026-133289.
+- Jeder Pull Request wird in GitHub Actions geprüft: Formatierung, Build ohne Warnungen, alle Tests und Browserprüfungen. Jeder Merge auf `main` erzeugt ein Vorschauimage unter `ghcr.io/dannyyy/steervo`; Release Candidates und Releases entstehen über einen Release-Pull-Request. Ablauf und Versionsschema: [Betrieb](docs/operations.md#images-und-versionen).
 - Umstellung auf .NET 11 (SDK 11.0.100, `net11.0`) mit ASP.NET Core, EF Core und Npgsql-Provider 11.0. Das Containerimage basiert auf `aspnet:11.0-resolute-chiseled-extra` (Ubuntu 26.04). Weitere Aktualisierungen: AWS SDK für S3 4.1 mit unveränderter Prüfsummenverwendung gegenüber S3-kompatiblen Speichern, xUnit v3, CSharpier 1.4.1, Prettier 3.10.1 und Playwright 1.65.1. Die Entwicklungs- und Testdienste verwenden MailDev 3, S3Mock 5.2.3 und aktuelle PostgreSQL-17/18-Images. Datenbankschema und Exportformat bleiben unverändert.
 - Die Evaluationsübersicht liest wie die Evaluationsakte einen in sich konsistenten Datenstand.
 - Der gesamte Code ist mit CSharpier und Prettier formatiert und auf Lesbarkeit überarbeitet; Regeln und Befehle stehen in [Code-Stil und Lesbarkeit](docs/code-style.md). `scripts/test.sh` prüft die Formatierung mit.

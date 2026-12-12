@@ -1,0 +1,47 @@
+# Requires exactly one release label on every pull request; it decides the next version.
+name: Release-Label
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+    branches: [main, "release/**"]
+  # Lets the release preparation report the check on the pull request it opens.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  release-label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the release label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            labels="$EVENT_LABELS"
+          else
+            labels=$(gh pr view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name]')
+          fi
+
+          release_labels=$(jq -r '.[] | select(startswith("release:"))' <<< "$labels")
+          count=$(grep -c . <<< "$release_labels" || true)
+
+          if [[ "$count" != "1" ]]; then
+            echo "::error::Der Pull Request braucht genau ein Label release:major, release:minor, release:patch oder release:none (gefunden: ${count})."
+            exit 1
+          fi
+
+          case "$release_labels" in
+            release:major | release:minor | release:patch | release:none)
+              echo "Versionsstufe: ${release_labels}"
+              ;;
+            *)
+              echo "::error::Unbekanntes Label ${release_labels}."
+              exit 1
+              ;;
+          esac

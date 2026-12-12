@@ -24,7 +24,8 @@ jobs:
         with:
           path-to-document: "https://github.com/dannyyy/steervo/blob/main/CLA.md"
           path-to-signatures: "signatures/version1/cla.json"
-          branch: "main"
+          # Kept apart from main, which only accepts changes through pull requests.
+          branch: "cla-signatures"
           allowlist: dannyyy,bot*
           create-file-commit-message: "Create CLA signature store"
           signed-commit-message: "$contributorName signed the CLA in #$pullRequestNo"

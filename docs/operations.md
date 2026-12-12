@@ -22,6 +22,34 @@ Die lokale Konfiguration erlaubt mit `AllowedHosts='*'` beliebige Hostnamen und 
 
 Nach Änderungen am Quellcode das Image mit `./scripts/build-image.sh` neu bauen. Bei unverändertem Datenbankschema genügt danach `docker compose --profile app up -d --no-deps app`, um nur den Anwendungscontainer zu ersetzen. Für ein Upgrade mit Migrationen zunächst sichern, den laufenden Anwendungscontainer stoppen und den Migrationsprozess erfolgreich ausführen, bevor die Anwendung wieder startet. Vorhandene Konten, Evaluationen und Passkeys bleiben in Datenbank und Schlüsselvolume gespeichert.
 
+## Images und Versionen
+
+GitHub Actions baut nach jedem Push auf `main` ein Containerimage für `linux/amd64` und `linux/arm64` und legt es unter `ghcr.io/dannyyy/steervo` ab. Vorher laufen alle Tests und die Browserprüfungen im HTTPS-Modus gegen genau dieses Image.
+
+| Art | Entsteht durch | Image-Tags | Git |
+|---|---|---|---|
+| Vorschau | jeden Merge auf `main` | `0.3.0-preview.7`, `preview` | – |
+| Release Candidate | Merge eines Release-Pull-Requests (`rc`) | `0.3.0-rc.1`, `rc` | Tag `v0.3.0-rc.1`, Vorabversion |
+| Release | Merge eines Release-Pull-Requests (`stable`) | `0.3.0`, `0.3`, ab 1.0 auch `1`; `latest` für das neueste Release | Tag `v0.3.0`, GitHub-Release |
+
+Die Versionen folgen [SemVer](https://semver.org/lang/de/). Ausgangspunkt ist das letzte Release-Tag. Das höchste Label `release:*` der seither gemergten Pull Requests bestimmt die Stufe (siehe [Beiträge](../CONTRIBUTING.md#pull-requests-prüfungen-und-versionen)); ein Commit ohne Pull Request oder Label zählt als Patch. `N` in `preview.N` zählt die Commits seit dem letzten Release. Vorschauen sind Entwicklungsstände und nicht für den Betrieb gedacht. Release Candidates heissen `rc` statt `beta`, weil SemVer sie so nach allen Vorschauen derselben Version einordnet.
+
+Ein Release entsteht in drei Schritten:
+
+1. Unter **Actions → Release vorbereiten → Run workflow** den Kanal `rc` oder `stable` wählen. Eine Version `X.Y.Z` lässt sich angeben, wenn die berechnete nicht passt.
+2. Der Workflow öffnet den Pull Request «Release X.Y.Z». Er setzt die Version in `Directory.Build.props` und im Helm-Chart; bei `stable` werden die Einträge unter «Unveröffentlicht» im [Änderungsprotokoll](../CHANGELOG.md) zur neuen Version. Die Prüfungen starten automatisch.
+3. Den Pull Request durchsehen, bei Bedarf um Upgrade-Hinweise ergänzen und mergen. Der Workflow **Image** baut und testet das Image, veröffentlicht die Tags und erstellt Git-Tag und GitHub-Release mit dem Abschnitt aus dem Änderungsprotokoll.
+
+Ein Hotfix ist ein Pull Request mit `release:patch` und danach ein Release wie oben. Enthält `main` bereits Änderungen, die noch nicht ausgeliefert werden sollen, entsteht vom Release-Tag ein eigener Branch:
+
+```sh
+git push origin v0.3.0:refs/heads/release/0.3
+```
+
+Die Korrektur kommt per Pull Request auf `release/0.3` (Vorschau `0.3.1-preview.N`), danach **Release vorbereiten** auf diesem Branch starten. Die Korrektur anschliessend auch nach `main` übernehmen. `latest` zeigt immer auf das höchste Release, nicht auf das zuletzt erstellte.
+
+Für Kubernetes ein Release-Image über seinen Digest einsetzen (siehe unten); Vorschau- und Kanal-Tags verschieben sich mit jedem Build.
+
 ## Upgrade auf 0.2.0
 
 Version 0.2.0 ergänzt Kandidaten, technische Daten, Offerten mit Dokumenthistorie, Kostenplanung und Rechenszenarien. Die Anwendung und das Helm-Chart verwenden dieselbe Versionsnummer. Das Image muss in der eigenen Registry gebaut und bereitgestellt werden; ein Chart-Tag veröffentlicht kein Image.

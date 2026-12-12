@@ -1,0 +1,67 @@
+# Opens the pull request for a release candidate or a stable release.
+# Merging it lets the Image workflow tag the commit, publish the release image and the
+# GitHub release. Run it on main, or on release/X.Y for a hotfix.
+name: Release vorbereiten
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "rc = Release Candidate, stable = offizielles Release"
+        type: choice
+        options: [rc, stable]
+        default: rc
+      version:
+        description: "Optional: Version X.Y.Z statt der aus den Labels berechneten"
+        type: string
+        required: false
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Write the release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: python3 .github/scripts/version.py prepare "$CHANNEL" "$REQUESTED_VERSION"
+
+      - name: Open the release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          branch="prepare-release/${VERSION}"
+
+          git switch -c "$branch"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -am "Release ${VERSION}"
+          git push origin "$branch"
+
+          gh pr create \
+            --base "$GITHUB_REF_NAME" \
+            --head "$branch" \
+            --title "Release ${VERSION}" \
+            --label release:none \
+            --body "Setzt die Version auf \`${VERSION}\`. Nach dem Merge erstellt der Workflow *Image* den Tag \`v${VERSION}\`, das Image und den GitHub-Release."
+
+          # Pull requests opened with the workflow token start no workflows; run the checks explicitly.
+          gh workflow run ci.yml --ref "$branch"
+          gh workflow run release-label.yml --ref "$branch"

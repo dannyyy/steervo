@@ -18,7 +18,7 @@ So läuft es ab:
    I have read the CLA Document and I hereby sign the CLA
    ```
 
-4. Die Statusprüfung wird grün. Deine Unterschrift wird in `signatures/version1/cla.json` festgehalten und gilt auch für alle künftigen Beiträge — du machst das nur einmal.
+4. Die Statusprüfung wird grün. Deine Unterschrift wird im Branch `cla-signatures` unter `signatures/version1/cla.json` festgehalten und gilt auch für alle künftigen Beiträge — du machst das nur einmal.
 
 Wenn du dem CLA nicht zustimmen willst, ist das in Ordnung. Issues, Fehlerberichte und Diskussionsbeiträge sind auch ohne CLA willkommen.
 
@@ -49,6 +49,24 @@ Fachregeln und Zugriffsrechte werden mit automatisierten Tests geprüft, einschl
 
 ## Stil
 
-Formatierung und Lesbarkeit sind in [Code-Stil und Lesbarkeit](docs/code-style.md) festgelegt. `./scripts/format.sh` formatiert mit CSharpier und Prettier; `./scripts/format.sh --check` muss vor einem Pull Request fehlerfrei durchlaufen. Aufräumen und inhaltliche Änderung gehören in getrennte Commits.
+Formatierung und Lesbarkeit sind in [Code-Stil und Lesbarkeit](docs/code-style.md) festgelegt. `./scripts/format.sh` formatiert mit CSharpier und Prettier; `./scripts/format.sh --check` muss vor einem Pull Request fehlerfrei durchlaufen. Aufräumen und inhaltliche Änderung gehören in getrennte Pull Requests.
 
 Code, Kommentare und Datenbankbezeichner bleiben Englisch. Die Oberfläche ist zuerst Deutsch; sichtbare Texte gehören in die Ressourcen unter `src/Steervo.Web/Resources/Ui.resx`.
+
+## Pull Requests, Prüfungen und Versionen
+
+Auf `main` und `release/*` gelangen Änderungen nur über einen Pull Request. Gemergt wird per Squash; der Titel des Pull Requests wird zur Commit-Meldung und bleibt deshalb kurz (höchstens 50 Zeichen).
+
+Jeder Pull Request durchläuft zwei Pflichtprüfungen:
+
+- **build-and-test** führt `scripts/test.sh --browser` aus: Formatierung, Build ohne Warnungen mit gesperrten Abhängigkeiten, alle Tests und die Browserprüfungen. Zusätzlich dürfen die Änderungen keine Leerzeichenfehler enthalten (`git diff --check`).
+- **release-label** verlangt genau eines dieser Labels. Es bestimmt die nächste Version:
+
+| Label | Bedeutung | Beispiel nach 0.3.0 |
+|---|---|---|
+| `release:major` | inkompatible Änderung, etwa an Betrieb, Austauschformat ohne Rückweg oder Konfiguration | 1.0.0 |
+| `release:minor` | neue Funktion, kompatibel | 0.4.0 |
+| `release:patch` | Fehlerbehebung | 0.3.1 |
+| `release:none` | ohne Einfluss auf die Anwendung, etwa Dokumentation oder CI | – |
+
+Der Pull Request muss auf dem aktuellen Stand von `main` sein; so entspricht `main` immer dem geprüften Stand. Wie aus den Labels Images und Releases werden, steht in [Betrieb](docs/operations.md#images-und-versionen).
