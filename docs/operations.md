@@ -32,7 +32,7 @@ GitHub Actions baut nach jedem Push auf `main` ein Containerimage für `linux/am
 | Release Candidate | Merge eines Release-Pull-Requests (`rc`) | `0.3.0-rc.1`, `rc` | Tag `v0.3.0-rc.1`, Vorabversion |
 | Release | Merge eines Release-Pull-Requests (`stable`) | `0.3.0`, `0.3`, ab 1.0 auch `1`; `latest` für das neueste Release | Tag `v0.3.0`, GitHub-Release |
 
-Die Versionen folgen [SemVer](https://semver.org/lang/de/). Ausgangspunkt ist das letzte Release-Tag. Das höchste Label `release:*` der seither gemergten Pull Requests bestimmt die Stufe (siehe [Beiträge](../CONTRIBUTING.md#pull-requests-prüfungen-und-versionen)); ein Commit ohne Pull Request oder Label zählt als Patch. `N` in `preview.N` zählt die Commits seit dem letzten Release. Vorschauen sind Entwicklungsstände und nicht für den Betrieb gedacht. Release Candidates heissen `rc` statt `beta`, weil SemVer sie so nach allen Vorschauen derselben Version einordnet.
+Die Versionen folgen [SemVer](https://semver.org/lang/de/). Ausgangspunkt ist das letzte Release-Tag; vor dem ersten Release gilt die Version aus `Directory.Build.props` als nächste Version. Das höchste Label `release:*` der seither gemergten Pull Requests bestimmt die Stufe (siehe [Beiträge](../CONTRIBUTING.md#pull-requests-prüfungen-und-versionen)); ein Commit ohne Pull Request oder Label zählt als Patch. `N` in `preview.N` zählt die Commits seit dem letzten Release. Vorschauen sind Entwicklungsstände und nicht für den Betrieb gedacht. Release Candidates heissen `rc` statt `beta`, weil SemVer sie so nach allen Vorschauen derselben Version einordnet.
 
 Ein Release entsteht in drei Schritten:
 
