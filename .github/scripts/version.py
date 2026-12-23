@@ -47,9 +47,10 @@ BUMP_LABELS = {
 # --- Git and GitHub ---
 
 
-def git(*arguments):
+def git(*arguments, quiet=False):
     """Run git in the repository and return its trimmed standard output."""
-    return subprocess.check_output(["git", "-C", str(ROOT), *arguments], text=True).strip()
+    errors = subprocess.DEVNULL if quiet else None
+    return subprocess.check_output(["git", "-C", str(ROOT), *arguments], text=True, stderr=errors).strip()
 
 
 def github_get(path):
@@ -86,7 +87,7 @@ def release_tags():
 def last_stable_release():
     """Return the nearest stable tag reachable from HEAD, or None before the first release."""
     try:
-        return git("describe", "--tags", "--abbrev=0", "--match", "v*", "--exclude", "v*-*", "HEAD")
+        return git("describe", "--tags", "--abbrev=0", "--match", "v*", "--exclude", "v*-*", "HEAD", quiet=True)
     except subprocess.CalledProcessError:
         return None
 
@@ -136,6 +137,16 @@ def parse_stable(tag):
     return (major, minor, patch)
 
 
+def parse_plain(version):
+    """Return (major, minor, patch) of a version such as 1.2.3."""
+    match = PLAIN_VERSION.match(version or "")
+
+    if not match:
+        raise SystemExit(f"Directory.Build.props declares no plain X.Y.Z version: {version}")
+
+    return tuple(int(part) for part in match.groups())
+
+
 def bumped(version, bump):
     """Apply a SemVer bump; a release always needs at least a patch increment."""
     major, minor, patch = version
@@ -154,11 +165,18 @@ def format_version(version):
 
 
 def next_stable_version():
-    """Compute the next stable version and the number of commits since the last release."""
+    """Compute the next stable version and the number of commits since the last release.
+
+    Before the first release, the version in Directory.Build.props is the next one.
+    """
     base_tag = last_stable_release()
     commits = commits_since(base_tag)
-    bump = max((bump_of_commit(sha) for sha in commits), default=PATCH)
-    version = bumped(parse_stable(base_tag), bump)
+
+    if base_tag:
+        bump = max((bump_of_commit(sha) for sha in commits), default=PATCH)
+        version = bumped(parse_stable(base_tag), bump)
+    else:
+        version = parse_plain(read_props_version())
 
     # A hotfix on a release branch may already have taken this number; skip ahead.
     existing = {tag[:3] for tag in release_tags().values() if tag[3] is None}
@@ -342,12 +360,10 @@ def prepare_release(channel, requested_version):
         raise SystemExit("The channel must be rc or stable.")
 
     if requested_version:
-        match = PLAIN_VERSION.match(requested_version)
-
-        if not match:
+        if not PLAIN_VERSION.match(requested_version):
             raise SystemExit("The requested version must look like 1.2.3.")
 
-        stable = tuple(int(part) for part in match.groups())
+        stable = parse_plain(requested_version)
 
         if stable <= parse_stable(last_stable_release()):
             raise SystemExit("The requested version must be newer than the last release.")
