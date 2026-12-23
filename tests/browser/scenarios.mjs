@@ -1,4 +1,4 @@
-import { checkScenarioWorkflows } from "./financial-workflows.mjs";
+import { checkScenarioWorkflows, saveAndWaitForLoad } from "./financial-workflows.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -71,11 +71,6 @@ export async function checkScenarios({
 // ---------------------------------------------------------------------------
 // Shared interaction helpers
 // ---------------------------------------------------------------------------
-
-/** Runs an operation that submits a form and waits for the full page load it triggers. */
-async function saveAndWaitForLoad(target, operation) {
-  await Promise.all([target.waitForNavigation({ waitUntil: "load" }), operation()]);
-}
 
 /** Opens the evaluation overview and reads the version needed for the next write. */
 async function readCaseVersion({ page, origin, casePath }) {

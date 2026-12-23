@@ -1,4 +1,4 @@
-import { checkCostWorkflows } from "./financial-workflows.mjs";
+import { checkCostWorkflows, saveAndWaitForLoad } from "./financial-workflows.mjs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 
@@ -70,11 +70,6 @@ export async function checkCosts({
 // ---------------------------------------------------------------------------
 // Shared interaction helpers
 // ---------------------------------------------------------------------------
-
-/** Runs an operation that submits a form and waits for the full page load it triggers. */
-async function saveAndWaitForLoad(target, operation) {
-  await Promise.all([target.waitForNavigation({ waitUntil: "load" }), operation()]);
-}
 
 /** Opens the evaluation overview and reads the version needed for the next write. */
 async function readCaseVersion({ page, origin, casePath }) {
