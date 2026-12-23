@@ -37,7 +37,7 @@ Die Versionen folgen [SemVer](https://semver.org/lang/de/). Ausgangspunkt ist da
 Ein Release entsteht in drei Schritten:
 
 1. Unter **Actions → Release vorbereiten → Run workflow** den Kanal `rc` oder `stable` wählen. Eine Version `X.Y.Z` lässt sich angeben, wenn die berechnete nicht passt.
-2. Der Workflow öffnet den Pull Request «Release X.Y.Z». Er setzt die Version in `Directory.Build.props` und im Helm-Chart; bei `stable` werden die Einträge unter «Unveröffentlicht» im [Änderungsprotokoll](../CHANGELOG.md) zur neuen Version. Die Prüfungen starten automatisch.
+2. Der Workflow öffnet den Pull Request «Release X.Y.Z». Er setzt die Version in `Directory.Build.props` und im Helm-Chart; bei `stable` werden die Einträge unter «Unveröffentlicht» im [Änderungsprotokoll](../CHANGELOG.md) zur neuen Version. Weil der Pull Request vom Workflow-Bot stammt, hält GitHub seine Prüfungen zurück: im Pull Request **Approve and run workflows** wählen. Erst diese Läufe zählen für den Merge.
 3. Den Pull Request durchsehen, bei Bedarf um Upgrade-Hinweise ergänzen und mergen. Der Workflow **Image** baut und testet das Image, veröffentlicht die Tags und erstellt Git-Tag und GitHub-Release mit dem Abschnitt aus dem Änderungsprotokoll.
 
 Ein Hotfix ist ein Pull Request mit `release:patch` und danach ein Release wie oben. Enthält `main` bereits Änderungen, die noch nicht ausgeliefert werden sollen, entsteht vom Release-Tag ein eigener Branch:

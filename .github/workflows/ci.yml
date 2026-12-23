@@ -5,8 +5,6 @@ name: CI
 on:
   pull_request:
     branches: [main, "release/**"]
-  # Lets the release preparation run the checks on the pull request it opens.
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,7 +27,6 @@ jobs:
           persist-credentials: false
 
       - name: Check whitespace of the changes
-        if: github.event_name == 'pull_request'
         run: git diff --check "${{ github.event.pull_request.base.sha }}" HEAD
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
