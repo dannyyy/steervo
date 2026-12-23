@@ -17,7 +17,6 @@ on:
         required: false
 
 permissions:
-  actions: write
   contents: write
   pull-requests: write
 
@@ -55,13 +54,13 @@ jobs:
             commit -am "Release ${VERSION}"
           git push origin "$branch"
 
+          # GitHub holds back the checks of a pull request opened by the workflow token until a
+          # maintainer approves them in the pull request; only those runs count for the merge.
           gh pr create \
             --base "$GITHUB_REF_NAME" \
             --head "$branch" \
             --title "Release ${VERSION}" \
             --label release:none \
-            --body "Setzt die Version auf \`${VERSION}\`. Nach dem Merge erstellt der Workflow *Image* den Tag \`v${VERSION}\`, das Image und den GitHub-Release."
+            --body "Setzt die Version auf \`${VERSION}\`. Nach dem Merge erstellt der Workflow *Image* den Tag \`v${VERSION}\`, das Image und den GitHub-Release.
 
-          # Pull requests opened with the workflow token start no workflows; run the checks explicitly.
-          gh workflow run ci.yml --ref "$branch"
-          gh workflow run release-label.yml --ref "$branch"
+          Hält GitHub die Prüfungen zurück, unten **Approve and run workflows** wählen."
