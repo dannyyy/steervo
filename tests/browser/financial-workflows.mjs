@@ -24,9 +24,9 @@ const SCENARIO_REQUESTS = "**/scenarios/**";
  * Runs an operation that submits a form and waits until the page it leads to has fully loaded.
  *
  * A successful HTMX save to the same page first rewrites the URL with history.replaceState and
- * only then reloads. waitForNavigation already resolves on that same-document URL change, so
- * the caller could read the page before the reload. Instead, the current document is marked and
- * the wait ends only on a complete document without the mark.
+ * only then reloads. When the reload starts late, as on a slow machine, waitForNavigation already
+ * resolves on that same-document URL change and the caller reads the old page. Instead, the
+ * current document is marked and the wait ends only on a complete document without the mark.
  */
 export async function saveAndWaitForLoad(target, operation) {
   await target.evaluate(() => {
