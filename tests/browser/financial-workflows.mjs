@@ -20,9 +20,22 @@ const SCENARIO_REQUESTS = "**/scenarios/**";
 // Shared interaction helpers
 // ---------------------------------------------------------------------------
 
-/** Runs an operation that submits a form and waits for the full page load it triggers. */
-async function saveAndWaitForLoad(page, operation) {
-  await Promise.all([page.waitForNavigation({ waitUntil: "load" }), operation()]);
+/**
+ * Runs an operation that submits a form and waits until the page it leads to has fully loaded.
+ *
+ * A successful HTMX save to the same page first rewrites the URL with history.replaceState and
+ * only then reloads. When the reload starts late, as on a slow machine, waitForNavigation already
+ * resolves on that same-document URL change and the caller reads the old page. Instead, the
+ * current document is marked and the wait ends only on a complete document without the mark.
+ */
+export async function saveAndWaitForLoad(target, operation) {
+  await target.evaluate(() => {
+    window.__documentBeforeSave = true;
+  });
+  await operation();
+  await target.waitForFunction(
+    () => window.__documentBeforeSave === undefined && document.readyState === "complete",
+  );
 }
 
 /** Runs an operation that posts to the current page and checks the status it is answered with. */

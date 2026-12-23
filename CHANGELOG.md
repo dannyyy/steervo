@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Die Browserprüfungen warten nach dem Speichern zuverlässig auf die neu geladene Seite. Auf langsamen Rechnern lasen sie gelegentlich noch die alte, weil Playwright schon die vorausgehende Adressänderung (`history.replaceState`) als Seitenwechsel wertete.
 - Die CLA-Prüfung läuft wieder. Die bisherige Action wird nicht mehr gepflegt und setzt das von GitHub entfernte Node 20 voraus; ein gepflegter Fork mit denselben Einstellungen ersetzt sie.
 - Sicherheitsupdate auf ASP.NET Core 11.0.1: Identity und EF Core 11.0.1, Containerimage mit Laufzeit 11.0.1. Behebt die Denial-of-Service-Schwachstelle CVE-2026-133289.
 - Jeder Pull Request wird in GitHub Actions geprüft: Formatierung, Build ohne Warnungen, alle Tests und Browserprüfungen. Jeder Merge auf `main` erzeugt ein Vorschauimage unter `ghcr.io/dannyyy/steervo`; Release Candidates und Releases entstehen über einen Release-Pull-Request. Ablauf und Versionsschema: [Betrieb](docs/operations.md#images-und-versionen).
